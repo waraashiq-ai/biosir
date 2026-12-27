@@ -62,30 +62,16 @@ td>span{white-space:nowrap}
 </style>
 </head>
 <body>
-<section class="login" id="login">
+<section class="login" id="login" hidden>
   <h1>Bio Sir · Dashboard</h1>
-  <p>Teacher sign-in. Student scores are visible only after you sign in.</p>
-  <form id="lf">
-    <label class="f"><span>Email</span><input id="em" type="email" autocomplete="username" required></label>
-    <label class="f"><span>Password</span><input id="pw" type="password" autocomplete="current-password" required></label>
-    <button class="btn" type="submit" id="lb">Sign in</button>
-    <button class="btn ghost" type="button" id="forgot" style="margin-left:6px">Forgot password?</button>
-    <div class="err" id="lerr" role="alert"></div>
-  </form>
-  <form id="rf" hidden>
-    <p>Choose a new password (at least 8 characters). It will also be your password for the Aakash feedback dashboard.</p>
-    <label class="f"><span>New password</span><input id="np1" type="password" autocomplete="new-password" minlength="8" required></label>
-    <label class="f"><span>Repeat new password</span><input id="np2" type="password" autocomplete="new-password" minlength="8" required></label>
-    <button class="btn" type="submit" id="rb">Save new password</button>
-    <div class="err" id="rerr" role="alert"></div>
-  </form>
+  <p>This dashboard link is incomplete. Please open the full private link (or the dashboard file) that Bio Sir saved.</p>
 </section>
 
 <div id="app" hidden>
 <header>
-  <h1>Botany Performance Dashboard <small>Class 11 and Class 12 DPP and NEET PYQ practice · Bio Sir</small></h1>
+  <h1>Biology Performance Dashboard <small>Class 10, 11 and 12 practice apps · Bio Sir</small></h1>
   <div class="hb"><span id="who"></span><span id="upd"></span>
-    <button class="btn ghost" id="refresh">Refresh</button><button class="btn ghost" id="csv">Export CSV</button><button class="btn ghost" id="out">Sign out</button></div>
+    <button class="btn ghost" id="refresh">Refresh</button><button class="btn ghost" id="csv">Export CSV</button></div>
 </header>
 <main>
   <div class="filters" role="group" aria-label="Filters">
@@ -141,37 +127,16 @@ const tt=$("tt");
 function tip(e,html){tt.innerHTML=html;tt.hidden=false;const x=Math.min(e.clientX+14,innerWidth-tt.offsetWidth-8),y=Math.min(e.clientY+14,innerHeight-tt.offsetHeight-8);tt.style.left=x+"px";tt.style.top=y+"px";}
 function untip(){tt.hidden=true;}
 
-/* auth */
-$("lf").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";$("lb").disabled=true;
-  const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
-  $("lb").disabled=false;if(error){$("lerr").textContent=error.message;return;}boot();};
-$("out").onclick=async()=>{await sb.auth.signOut();location.reload();};
-let recovering=/type=recovery/.test(location.hash);
-$("forgot").onclick=async()=>{const em=$("em").value.trim();const m=$("lerr");
-  if(!em){m.style.color="";m.textContent="Type your email above, then tap Forgot password?";return;}
-  $("forgot").disabled=true;m.style.color="var(--text-secondary)";m.textContent="Sending…";
-  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
-  $("forgot").disabled=false;
-  if(error){m.style.color="";m.textContent=error.message;return;}
-  m.textContent="A reset link has been sent to "+em+". Open it on this device, then choose a new password. Check spam if you don't see it in a few minutes.";};
-function showReset(){recovering=true;$("login").hidden=false;$("app").hidden=true;$("lf").hidden=true;$("rf").hidden=false;
-  $("login").querySelector("p").textContent="Reset your dashboard password.";}
-sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")showReset();});
-$("rf").onsubmit=async e=>{e.preventDefault();const a=$("np1").value,b=$("np2").value,m=$("rerr");m.textContent="";
-  if(a.length<8){m.textContent="Use at least 8 characters.";return;}
-  if(a!==b){m.textContent="The two passwords do not match.";return;}
-  $("rb").disabled=true;const {error}=await sb.auth.updateUser({password:a});$("rb").disabled=false;
-  if(error){m.textContent=error.message;return;}
-  recovering=false;history.replaceState(null,"",location.pathname);$("rf").hidden=true;$("lf").hidden=false;boot();};
+/* private key access (no login) */
+const TKEY=(("__TKEY__".indexOf("__")===0?"":"__TKEY__"))||(new URLSearchParams(location.hash.slice(1)).get("k")||"");
 async function boot(){
-  if(recovering){showReset();return;}
-  const {data}=await sb.auth.getSession();if(!data.session){$("login").hidden=false;$("app").hidden=true;return;}
-  $("login").hidden=true;$("app").hidden=false;$("who").textContent=data.session.user.email;await load();
+  if(!TKEY){$("login").hidden=false;$("app").hidden=true;return;}
+  $("login").hidden=true;$("app").hidden=false;$("who").textContent="Private teacher view";await load();
 }
 async function load(){
   $("upd").textContent="Loading…";let all=[],from=0;
-  while(true){const {data,error}=await sb.from("dpp_attempts").select("*").order("created_at",{ascending:false}).range(from,from+999);
-    if(error){$("upd").textContent="Error: "+error.message;return;}all=all.concat(data);if(data.length<1000)break;from+=1000;}
+  while(true){const {data,error}=await sb.rpc("dpp_t_list",{p_key:TKEY,p_from:from});
+    if(error){$("upd").textContent=/invalid key/.test(error.message)?"This dashboard link is not valid.":"Error: "+error.message;return;}all=all.concat(data);if(data.length<1000)break;from+=1000;}
   ROWS=all;$("upd").textContent="Updated "+new Date().toLocaleTimeString();
   if(!all.length)$("upd").textContent+=" · no sets yet";
   fillFilters();draw();
@@ -267,14 +232,14 @@ function draw(){
   PP.forEach((p,i)=>p.rank=i+1);
   table($("tStu"),[{h:"#",k:"rank"},{h:"Student",k:"name"},{h:"Batch",k:"batch"},{h:"Sets",k:"sets"},{h:"Qs",k:"n"},{h:"Correct",k:"c"},{h:"Accuracy",k:"acc",f:r=>pbar(r.acc)},{h:"Sec/Q",k:"spq"},{h:"Last active",k:"lastd"},
     {h:"PIN",f:r=>{const b=el("button","del","Reset PIN");b.title="Lets this student choose a new PIN next time they sign in";b.onclick=async()=>{if(!confirm("Reset the PIN for "+r.name+" ("+r.batch+")? Their scores are kept; the next PIN they type becomes their new PIN."))return;
-      const {data,error}=await sb.from("dpp_students").delete().ilike("student",r.name.replace(/[%_\\]/g,"\\$&")).ilike("batch",r.batch.replace(/[%_\\]/g,"\\$&")).select("id");
-      if(error){alert(error.message);return;}alert(data&&data.length?"PIN reset. "+r.name+" can now sign in with a new PIN.":"No PIN was found for this student.");};return b;}}],PP,
+      const {data,error}=await sb.rpc("dpp_t_reset_pin",{p_key:TKEY,p_student:r.name,p_batch:r.batch});
+      if(error){alert(error.message);return;}alert(data?"PIN reset. "+r.name+" can now sign in with a new PIN.":"No PIN was found for this student.");};return b;}}],PP,
     p=>{$("fBatch").value=p.batch;fillFilters();$("fStu").value=p.key;draw();scrollTo({top:0,behavior:"smooth"});});
   // all sets
   const AA=R.map(r=>({...r,when:new Date(r.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}),acc:pct(r.correct,r.total),score:r.correct+" / "+r.total+(r.detail?.set_size>r.total?" (of "+r.detail.set_size+")":""),
     setn:({dpp:"DPP",pyq:"PYQs",both:"Both",pn:"Pre-NEET",so:"NSO/NSTSE",nj:"NSEJS",ij:"IJSO",nb:"NSEB"})[r.qset],lvn:LV[r.level],nt:(r.topics||[]).length}));
   table($("tAll"),[{h:"When",k:"created_at",f:r=>r.when},{h:"Student",k:"student"},{h:"Batch",k:"batch"},{h:"App",k:"app",f:r=>APPN[r.app]},{h:"Chapter",k:"chapter"},{h:"Topics",k:"nt"},{h:"Set",k:"setn"},{h:"Level",k:"lvn"},{h:"Score",k:"correct",f:r=>r.score},{h:"Accuracy",k:"acc",f:r=>pbar(r.acc)},{h:"Time",k:"duration_sec",f:r=>Math.floor(r.duration_sec/60)+"m "+r.duration_sec%60+"s"},
-    {h:"",f:r=>{const b=el("button","del","Delete");b.onclick=async()=>{if(!confirm("Delete this set by "+r.student+"? This cannot be undone."))return;const {error}=await sb.from("dpp_attempts").delete().eq("id",r.id);if(error){alert(error.message);return;}ROWS=ROWS.filter(x=>x.id!==r.id);fillFilters();draw();};return b;}}],AA);
+    {h:"",f:r=>{const b=el("button","del","Delete");b.onclick=async()=>{if(!confirm("Delete this set by "+r.student+"? This cannot be undone."))return;const {error}=await sb.rpc("dpp_t_delete",{p_key:TKEY,p_id:r.id});if(error){alert(error.message);return;}ROWS=ROWS.filter(x=>x.id!==r.id);fillFilters();draw();};return b;}}],AA);
 }
 addEventListener("resize",()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>ROWS.length&&draw(),200);});
 $("csv").onclick=()=>{const R=rows();const h=["created_at","student","batch","app","chapter","topics","level","qset","total","correct","accuracy_pct","duration_sec"];
