@@ -172,6 +172,11 @@ select,.ddbtn{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
 .ptab td{padding:7px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .ptw{overflow-x:auto}
 [hidden]{display:none!important}
+.tset{align-items:end}.tsnd{display:flex;gap:8px;align-items:center;font-size:15px;padding-bottom:10px;cursor:pointer}.tsnd input{width:18px;height:18px}
+.tchip{display:inline-block;float:right;font-weight:700;font-variant-numeric:tabular-nums;background:var(--panel);border:1.5px solid var(--leaf);border-radius:999px;padding:3px 12px;margin:0 0 6px 8px}
+.tchip.low{background:var(--bad);border-color:var(--bad);color:var(--bg);animation:tp 1s infinite}.tchip.bar{float:none;margin:0}
+@keyframes tp{50%{transform:scale(1.08)}}
+#paper.oneq article.q.thide{display:none}.tnext{margin-top:12px}
 .tag.src{background:#fff4d6;color:#7a5200;border-color:#e9c46a}
 input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
 .wh{font-size:20px;color:var(--leaf)}
@@ -231,6 +236,16 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1
       </select>
     </label>
   </div>
+  <div class="row tset">
+    <label class="fld"><span>Timer</span>
+      <select id="tmode">
+        <option value="off">No timer</option>
+        <option value="q">Per question (Easy 10s · Medium 20s · Hard 40s · Extreme 60s)</option>
+        <option value="set">Whole set (total of those times)</option>
+      </select>
+    </label>
+    <label class="tsnd"><input type="checkbox" id="tsnd" checked> Tick-tick sound</label>
+  </div>
   <div class="go">
     <button type="button" class="start" id="start">Start practice</button>
     <span class="hint" id="count"></span>
@@ -239,7 +254,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1
 
 <div id="bar" class="stick" hidden>
   <span><b id="done">0</b> / <b id="tot">0</b> answered</span>
-  <span>Score <b id="score">0</b></span>
+  <span>Score <b id="score">0</b></span><span id="tbar" hidden></span>
   <div class="bar" aria-hidden="true"><i id="fill"></i></div>
   <button type="button" class="mini pri" id="finish">Finish and save</button><button type="button" class="mini" id="restart">Change topic or level</button>
 </div>
@@ -468,6 +483,54 @@ function practise(ch,tid){
   backToPractice();
 }
 showMe();flush();
+
+/* ===== Timer: off / per question / whole set, with tick sound ===== */
+const TSEC={1:10,2:20,3:40,4:60};
+let tmode="off",tsnd=true,tleft=0,tiv=null,tcur=0,actx=null;
+try{tsnd=localStorage.getItem("biosir_tick")!=="0";const m=localStorage.getItem("biosir_tmode");if(m)$("tmode").value=m;}catch(e){}
+$("tsnd").checked=tsnd;
+$("tsnd").onchange=()=>{tsnd=$("tsnd").checked;try{localStorage.setItem("biosir_tick",tsnd?"1":"0");}catch(e){}};
+$("tmode").onchange=()=>{try{localStorage.setItem("biosir_tmode",$("tmode").value);}catch(e){}};
+function tick(hi){if(!tsnd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+  const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type="square";o.frequency.value=hi?1500:950;
+  g.gain.setValueAtTime(hi?0.12:0.07,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.06);}catch(e){}}
+function fmtT(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function stopT(){clearInterval(tiv);tiv=null;}
+function qcards(){return [...$("paper").querySelectorAll("article.q")];}
+function skipQ(c,q){
+  if(c.dataset.done)return;c.dataset.done=1;done++;log.push({t:q.tid,l:q.l,s:q.src0,ok:0,sk:1});
+  c.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.k===q.a)b.classList.add("ok");});
+  const fb=el("div","fb bad");fb.append(el("b",null,"⏰ Time up: marked as skipped. The correct answer is ("+"abcd"[q.a]+")."));
+  fb.append(el("span","ex","Explanation"),el("span",null,q.e));c.append(fb);
+  $("done").textContent=done;$("score").textContent=right;$("fill").style.width=(done/set.length*100)+"%";
+  if(done===set.length){stopT();save();showResult();}
+}
+function chip(c){let x=c.querySelector(".tchip");if(!x){x=el("div","tchip");c.prepend(x);}return x;}
+function nextBtn(c,i){if(i>=set.length-1||c.querySelector(".tnext"))return;const b=el("button","start tnext","Next question →");b.type="button";b.onclick=()=>showQ(i+1);c.append(b);b.focus({preventScroll:true});}
+function showQ(i){
+  stopT();tcur=i;const cs=qcards();cs.forEach((c,j)=>c.classList.toggle("thide",j!==i));
+  const c=cs[i],q=set[i];if(!c)return;c.scrollIntoView({behavior:"smooth",block:"start"});
+  if(c.dataset.done){nextBtn(c,i);return;}
+  tleft=TSEC[q.l]||30;const x=chip(c);x.className="tchip";x.textContent="⏱ "+fmtT(tleft);tick(false);
+  tiv=setInterval(()=>{tleft--;x.textContent="⏱ "+fmtT(Math.max(tleft,0));x.classList.toggle("low",tleft<=5);
+    if(tleft>0){tick(tleft<=5);return;}
+    stopT();tick(true);x.textContent="⏰ Time up";skipQ(c,q);nextBtn(c,i);},1000);
+}
+function startWhole(){
+  tleft=set.reduce((s,q)=>s+(TSEC[q.l]||30),0);const x=$("tbar");x.hidden=false;x.className="tchip bar";x.textContent="⏱ "+fmtT(tleft);
+  tiv=setInterval(()=>{tleft--;x.textContent="⏱ "+fmtT(Math.max(tleft,0));x.classList.toggle("low",tleft<=10);
+    if(tleft>0){tick(tleft<=10);return;}
+    stopT();tick(true);x.textContent="⏰ Time up";qcards().forEach((c,j)=>skipQ(c,set[j]));},1000);
+}
+const _render=render;render=function(){stopT();$("tbar").hidden=true;$("paper").classList.remove("oneq");_render();
+  tmode=$("tmode").value;
+  if(tmode==="q"){$("paper").classList.add("oneq");showQ(0);}
+  else if(tmode==="set")startWhole();};
+const _answer=answer;answer=function(c,q,k){if(c.dataset.done)return;_answer(c,q,k);
+  if(tmode==="q"){stopT();const x=c.querySelector(".tchip");if(x)x.textContent="✓ Answered";nextBtn(c,+c.dataset.i);}};
+const _showResult=showResult;showResult=function(p){stopT();$("paper").classList.remove("oneq");qcards().forEach(c=>c.classList.remove("thide"));
+  $("paper").querySelectorAll(".tnext").forEach(b=>b.remove());return _showResult(p);};
+const _toSetup=toSetup;toSetup=function(){stopT();$("tbar").hidden=true;return _toSetup();};
 
 </script>
 </body>
