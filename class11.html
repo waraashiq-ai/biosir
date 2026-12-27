@@ -494,6 +494,7 @@ $("tmode").onchange=()=>{try{localStorage.setItem("biosir_tmode",$("tmode").valu
 function tick(hi){if(!tsnd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
   const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type="square";o.frequency.value=hi?1500:950;
   g.gain.setValueAtTime(hi?0.12:0.07,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.06);}catch(e){}}
+function tsec(q){const m=["nj","ij","nb"].includes($("qset").value)?2:1;return (TSEC[q.l]||30)*m;}
 function fmtT(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
 function stopT(){clearInterval(tiv);tiv=null;}
 function qcards(){return [...$("paper").querySelectorAll("article.q")];}
@@ -511,13 +512,13 @@ function showQ(i){
   stopT();tcur=i;const cs=qcards();cs.forEach((c,j)=>c.classList.toggle("thide",j!==i));
   const c=cs[i],q=set[i];if(!c)return;c.scrollIntoView({behavior:"smooth",block:"start"});
   if(c.dataset.done){nextBtn(c,i);return;}
-  tleft=TSEC[q.l]||30;const x=chip(c);x.className="tchip";x.textContent="⏱ "+fmtT(tleft);tick(false);
+  tleft=tsec(q);const x=chip(c);x.className="tchip";x.textContent="⏱ "+fmtT(tleft);tick(false);
   tiv=setInterval(()=>{tleft--;x.textContent="⏱ "+fmtT(Math.max(tleft,0));x.classList.toggle("low",tleft<=5);
     if(tleft>0){tick(tleft<=5);return;}
     stopT();tick(true);x.textContent="⏰ Time up";skipQ(c,q);nextBtn(c,i);},1000);
 }
 function startWhole(){
-  tleft=set.reduce((s,q)=>s+(TSEC[q.l]||30),0);const x=$("tbar");x.hidden=false;x.className="tchip bar";x.textContent="⏱ "+fmtT(tleft);
+  tleft=set.reduce((s,q)=>s+tsec(q),0);const x=$("tbar");x.hidden=false;x.className="tchip bar";x.textContent="⏱ "+fmtT(tleft);
   tiv=setInterval(()=>{tleft--;x.textContent="⏱ "+fmtT(Math.max(tleft,0));x.classList.toggle("low",tleft<=10);
     if(tleft>0){tick(tleft<=10);return;}
     stopT();tick(true);x.textContent="⏰ Time up";qcards().forEach((c,j)=>skipQ(c,set[j]));},1000);
