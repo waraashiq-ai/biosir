@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bio Sir · Botany Performance Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Dark Power BI-style report: filter row, KPI cards, chart tiles, tables */
+:root{color-scheme:dark;--bg:#0e1013;--surface-1:#191919;--surface-2:#222326;--line:#2f3136;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--series-2:#e76624;--good:#0aac23;--bad:#eb6263;--disp:"Sora","Segoe UI",sans-serif;--body:"Source Sans 3","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text-primary);font-family:var(--body);font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:var(--disp);margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--series-1);outline-offset:2px}
+.login{max-width:380px;margin:12vh auto;background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:26px}
+.login h1{font-size:22px;margin-bottom:4px}.login p{color:var(--text-secondary);margin:0 0 16px}
+.f{display:grid;gap:4px;margin-bottom:12px}.f span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);font-weight:700}
+input,select{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.btn{background:var(--series-1);border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text-primary)}
+.err{color:var(--bad);min-height:1.4em;margin-top:8px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);background:var(--surface-1)}
+header h1{font-size:19px}header small{display:block;color:var(--text-secondary);font-family:var(--body);font-weight:400;font-size:13px}
+.hb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--text-secondary);font-size:13.5px}
+main{padding:16px 22px 40px;max-width:1500px;margin:0 auto}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px}
+.filters .f{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:3px solid var(--series-1)}
+.kpi span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);font-weight:700}
+.kpi b{display:block;font-family:var(--disp);font-size:28px;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi small{color:var(--text-secondary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.tile{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.tile h2{font-size:15px;margin-bottom:2px}.tile .sub{color:var(--text-secondary);font-size:13px;margin:0 0 8px}
+.tile.wide{grid-column:1/-1}
+svg text{fill:var(--text-secondary);font-family:var(--body);font-size:12px}
+svg .lab{fill:var(--text-primary);font-size:12.5px}
+svg .val{fill:var(--text-primary);font-weight:700;font-variant-numeric:tabular-nums}
+svg .grid line{stroke:var(--line)}
+svg .hit{fill:transparent;cursor:pointer}
+svg .mk{fill:var(--series-1)}svg .mk.alt{fill:var(--series-2)}
+svg g.on .mk{filter:brightness(1.25)}
+.tt{position:fixed;pointer-events:none;background:#2b2d31;border:1px solid #44474d;border-radius:8px;padding:7px 10px;font-size:13px;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.4);max-width:280px}
+.tt b{display:block}
+.tw{overflow:auto;max-height:460px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);padding:8px;cursor:pointer;white-space:nowrap}
+td{padding:7px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:#24262a}
+td>span{white-space:nowrap}
+.pbar{display:inline-block;width:90px;height:8px;background:var(--surface-2);border-radius:4px;vertical-align:middle;margin-right:8px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--series-1);border-radius:0 4px 4px 0}
+.pct{display:inline-block;min-width:3.2em;text-align:right}
+.del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--text-secondary);cursor:pointer;padding:2px 8px;font-size:12.5px}
+.del:hover{color:var(--bad);border-color:var(--bad)}
+.empty{color:var(--text-secondary);padding:30px;text-align:center}
+.note{color:var(--text-secondary);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<section class="login" id="login">
+  <h1>Bio Sir · Dashboard</h1>
+  <p>Teacher sign-in. Student scores are visible only after you sign in.</p>
+  <form id="lf">
+    <label class="f"><span>Email</span><input id="em" type="email" autocomplete="username" required></label>
+    <label class="f"><span>Password</span><input id="pw" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit" id="lb">Sign in</button>
+    <button class="btn ghost" type="button" id="forgot" style="margin-left:6px">Forgot password?</button>
+    <div class="err" id="lerr" role="alert"></div>
+  </form>
+  <form id="rf" hidden>
+    <p>Choose a new password (at least 8 characters). It will also be your password for the Aakash feedback dashboard.</p>
+    <label class="f"><span>New password</span><input id="np1" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="f"><span>Repeat new password</span><input id="np2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn" type="submit" id="rb">Save new password</button>
+    <div class="err" id="rerr" role="alert"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+<header>
+  <h1>Botany Performance Dashboard <small>Class 11 and Class 12 DPP and NEET PYQ practice · Bio Sir</small></h1>
+  <div class="hb"><span id="who"></span><span id="upd"></span>
+    <button class="btn ghost" id="refresh">Refresh</button><button class="btn ghost" id="csv">Export CSV</button><button class="btn ghost" id="out">Sign out</button></div>
+</header>
+<main>
+  <div class="filters" role="group" aria-label="Filters">
+    <label class="f"><span>App</span><select id="fApp"><option value="">All</option><option value="class11">Class 11 Botany</option><option value="class12">Class 12 Botany</option><option value="class10">Class 10 Biology</option></select></label>
+    <label class="f"><span>Batch</span><select id="fBatch"></select></label>
+    <label class="f"><span>Student</span><select id="fStu"></select></label>
+    <label class="f"><span>Chapter</span><select id="fCh"></select></label>
+    <label class="f"><span>Level chosen</span><select id="fLv"><option value="">All</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option><option value="4">Extremely difficult</option><option value="0">Mixed levels</option></select></label>
+    <label class="f"><span>Question set</span><select id="fSet"><option value="">All</option><option value="dpp">DPP</option><option value="pyq">PYQs</option><option value="both">Both</option><option value="pn">Pre-NEET</option><option value="so">NSO/NSTSE</option><option value="nj">NSEJS</option><option value="ij">IJSO</option><option value="nb">NSEB</option></select></label>
+    <label class="f"><span>From</span><input type="date" id="fFrom"></label>
+    <label class="f"><span>To</span><input type="date" id="fTo"></label>
+    <div class="f"><span>&nbsp;</span><button class="btn ghost" id="reset">Clear filters</button></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span>Sets completed</span><b id="kSets">0</b><small id="kSets2"></small></div>
+    <div class="kpi"><span>Students</span><b id="kStu">0</b><small id="kStu2"></small></div>
+    <div class="kpi"><span>Questions answered</span><b id="kQ">0</b><small id="kQ2"></small></div>
+    <div class="kpi"><span>Accuracy</span><b id="kAcc">–</b><small>correct ÷ answered</small></div>
+    <div class="kpi"><span>Time per question</span><b id="kT">–</b><small>average, seconds</small></div>
+  </div>
+
+  <div class="grid">
+    <section class="tile wide"><h2>Practice activity</h2><p class="sub">Questions answered per day</p><div id="cDay"></div></section>
+    <section class="tile"><h2>Accuracy by chapter</h2><p class="sub">Click a bar to filter by that chapter</p><div id="cCh"></div></section>
+    <section class="tile"><h2>Accuracy by difficulty</h2><p class="sub">Per question, by its own level</p><div id="cLv"></div><h2 style="margin-top:14px">DPP vs NEET PYQs</h2><p class="sub">Accuracy on each kind of question</p><div id="cSrc"></div></section>
+    <section class="tile"><h2>Weakest topics</h2><p class="sub">Topics with at least 5 questions answered, lowest accuracy first</p><div class="tw" id="tTop"></div></section>
+    <section class="tile"><h2>Student leaderboard</h2><p class="sub">Click a student to see only their work</p><div class="tw" id="tStu"></div></section>
+    <section class="tile wide"><h2>All sets</h2><p class="sub">Newest first. Delete removes a set for good (use it for test entries).</p><div class="tw" id="tAll"></div></section>
+  </div>
+  <p class="note">Students sign in with name, batch and a 4-digit PIN and can see their own performance in the app. If a student forgets the PIN, use Reset PIN in the leaderboard. A set is saved when a student answers every question, taps “Finish and save”, or leaves a set part-way. Only answered questions count.</p>
+</main>
+</div>
+<div class="tt" id="tt" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB="https://akugjcalpkgmwyiuphuq.supabase.co",KEY="sb_publishable_rFD0zWepYjyM5D-QVC-d_g_QQehGqb9",TOPICS={"class11": {"The Living World": {"L1": "What is 'living'? Diversity in the living world", "L2": "Taxonomy, systematics and binomial nomenclature", "L3": "Taxonomic categories and hierarchy"}, "Biological Classification": {"K1": "History of classification and five kingdom system", "K2": "Kingdom Monera", "K3": "Kingdom Protista", "K4": "Kingdom Fungi", "K5": "Plantae, Animalia, viruses, viroids, prions and lichens"}, "Plant Kingdom": {"G1": "Algae", "G2": "Bryophytes", "G3": "Pteridophytes", "G4": "Gymnosperms", "G5": "Angiosperms and plant life cycles"}, "Morphology of Flowering Plants": {"R1": "The root", "R2": "The stem", "R3": "The leaf", "R4": "Inflorescence and the flower", "R5": "Fruit, seed and families (Fabaceae, Solanaceae, Liliaceae)"}, "Anatomy of Flowering Plants": {"N1": "Meristematic and permanent tissues", "N2": "Tissue systems: epidermal, ground and vascular", "N3": "Anatomy of dicot and monocot root, stem and leaf", "N4": "Secondary growth"}, "Cell: The Unit of Life": {"C1": "Cell theory, overview of the cell and prokaryotic cells", "C2": "Cell membrane and cell wall", "C3": "Endomembrane system: ER, Golgi, lysosomes, vacuoles", "C4": "Mitochondria and plastids", "C5": "Ribosomes, cytoskeleton, cilia, flagella and centrosome", "C6": "Nucleus, chromosomes and microbodies"}, "Cell Cycle and Cell Division": {"Y1": "Cell cycle and its phases", "Y2": "Mitosis, cytokinesis and significance", "Y3": "Meiosis I", "Y4": "Meiosis II and significance of meiosis"}, "Photosynthesis in Higher Plants": {"H1": "Early experiments, site of photosynthesis and pigments", "H2": "Light reaction, electron transport and ATP synthesis", "H3": "Calvin cycle (C3 pathway)", "H4": "C4 pathway and photorespiration", "H5": "Factors affecting photosynthesis"}, "Respiration in Plants": {"Z1": "Do plants breathe? Glycolysis", "Z2": "Fermentation", "Z3": "Aerobic respiration: pyruvate oxidation and Krebs cycle", "Z4": "Electron transport system and oxidative phosphorylation", "Z5": "Respiratory balance sheet, amphibolic pathway and RQ"}, "Plant Growth and Development": {"D1": "Growth: features, phases, rates and conditions", "D2": "Differentiation, development and plasticity", "D3": "PGRs: discovery, auxins and gibberellins", "D4": "Cytokinins, ethylene and abscisic acid"}}, "class12": {"Sexual Reproduction in Flowering Plants": {"F1": "Flower, stamen, microsporangium and pollen grain", "F2": "Pistil, ovule (megasporangium) and embryo sac", "F3": "Pollination: kinds and agents", "F4": "Outbreeding devices, pollen–pistil interaction and artificial hybridisation", "F5": "Double fertilisation, endosperm and embryo", "F6": "Seed, fruit, apomixis and polyembryony"}, "Principles of Inheritance and Variation": {"P1": "Mendel's experiments, monohybrid cross, dominance and segregation", "P2": "Incomplete dominance, codominance, multiple alleles, pleiotropy, polygenic traits", "P3": "Dihybrid cross, independent assortment, chromosomal theory, linkage", "P4": "Sex determination", "P5": "Mutation, pedigree analysis and Mendelian disorders", "P6": "Chromosomal disorders"}, "Molecular Basis of Inheritance": {"M1": "Structure of DNA and RNA, and packaging of DNA", "M2": "Search for genetic material and RNA world", "M3": "DNA replication", "M4": "Transcription", "M5": "Genetic code, tRNA and translation", "M6": "Regulation of gene expression, Human Genome Project and DNA fingerprinting"}, "Microbes in Human Welfare": {"W1": "Microbes in household products", "W2": "Microbes in industrial products", "W3": "Microbes in sewage treatment", "W4": "Microbes in biogas production", "W5": "Microbes as biocontrol agents and biofertilisers"}, "Organisms and Populations": {"O1": "Organism and its environment: habitat and abiotic factors", "O2": "Responses to abiotic factors and adaptations", "O3": "Population attributes and population growth", "O4": "Population interactions: predation and competition", "O5": "Population interactions: parasitism, commensalism and mutualism"}, "Ecosystem": {"E1": "Ecosystem structure, function and productivity", "E2": "Decomposition", "E3": "Energy flow, food chains and trophic levels", "E4": "Ecological pyramids", "E5": "Succession, nutrient cycling and ecosystem services"}, "Biodiversity and Conservation": {"B1": "Biodiversity: levels and numbers (global and India)", "B2": "Patterns of biodiversity and importance of species diversity", "B3": "Loss of biodiversity and its causes", "B4": "Biodiversity conservation: in situ and ex situ"}}, "class10": {"Life Processes": {"A1": "Nutrition: autotrophic, heterotrophic and human digestion", "A2": "Respiration", "A3": "Transportation in humans and plants", "A4": "Excretion in humans and plants"}, "Control and Coordination": {"B1": "Neurons, reflex action and the nervous system", "B2": "The human brain", "B3": "Coordination in plants", "B4": "Hormones in animals"}, "How do Organisms Reproduce?": {"C1": "Asexual reproduction: fission, fragmentation, regeneration, budding, spores, vegetative propagation", "C2": "Sexual reproduction in flowering plants", "C3": "Human reproductive system and fertilisation", "C4": "Reproductive health, contraception and STDs"}, "Heredity": {"D1": "Variation and rules of inheritance", "D2": "Mendel's monohybrid cross", "D3": "Dihybrid cross and how traits are expressed", "D4": "Sex determination"}, "Our Environment": {"E1": "Ecosystem and its components", "E2": "Food chains, food webs, trophic levels and the 10% law", "E3": "Biological magnification and human impact", "E4": "Ozone layer and waste management"}}};
+const sb=supabase.createClient(SB,KEY);
+const $=id=>document.getElementById(id);
+const LV=["Mixed","Easy","Medium","Hard","Extremely difficult"],APPN={class11:"Class 11",class12:"Class 12",class10:"Class 10"};
+let ROWS=[];
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+const NS="http://www.w3.org/2000/svg";
+function S(t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;}
+const pct=(c,n)=>n?Math.round(c/n*1000)/10:null;
+const fmtP=v=>v==null?"–":v.toFixed(1).replace(/\.0$/,"")+"%";
+const day=d=>new Date(d).toLocaleDateString("en-CA");
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* tooltip */
+const tt=$("tt");
+function tip(e,html){tt.innerHTML=html;tt.hidden=false;const x=Math.min(e.clientX+14,innerWidth-tt.offsetWidth-8),y=Math.min(e.clientY+14,innerHeight-tt.offsetHeight-8);tt.style.left=x+"px";tt.style.top=y+"px";}
+function untip(){tt.hidden=true;}
+
+/* auth */
+$("lf").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";$("lb").disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  $("lb").disabled=false;if(error){$("lerr").textContent=error.message;return;}boot();};
+$("out").onclick=async()=>{await sb.auth.signOut();location.reload();};
+let recovering=/type=recovery/.test(location.hash);
+$("forgot").onclick=async()=>{const em=$("em").value.trim();const m=$("lerr");
+  if(!em){m.style.color="";m.textContent="Type your email above, then tap Forgot password?";return;}
+  $("forgot").disabled=true;m.style.color="var(--text-secondary)";m.textContent="Sending…";
+  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  $("forgot").disabled=false;
+  if(error){m.style.color="";m.textContent=error.message;return;}
+  m.textContent="A reset link has been sent to "+em+". Open it on this device, then choose a new password. Check spam if you don't see it in a few minutes.";};
+function showReset(){recovering=true;$("login").hidden=false;$("app").hidden=true;$("lf").hidden=true;$("rf").hidden=false;
+  $("login").querySelector("p").textContent="Reset your dashboard password.";}
+sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")showReset();});
+$("rf").onsubmit=async e=>{e.preventDefault();const a=$("np1").value,b=$("np2").value,m=$("rerr");m.textContent="";
+  if(a.length<8){m.textContent="Use at least 8 characters.";return;}
+  if(a!==b){m.textContent="The two passwords do not match.";return;}
+  $("rb").disabled=true;const {error}=await sb.auth.updateUser({password:a});$("rb").disabled=false;
+  if(error){m.textContent=error.message;return;}
+  recovering=false;history.replaceState(null,"",location.pathname);$("rf").hidden=true;$("lf").hidden=false;boot();};
+async function boot(){
+  if(recovering){showReset();return;}
+  const {data}=await sb.auth.getSession();if(!data.session){$("login").hidden=false;$("app").hidden=true;return;}
+  $("login").hidden=true;$("app").hidden=false;$("who").textContent=data.session.user.email;await load();
+}
+async function load(){
+  $("upd").textContent="Loading…";let all=[],from=0;
+  while(true){const {data,error}=await sb.from("dpp_attempts").select("*").order("created_at",{ascending:false}).range(from,from+999);
+    if(error){$("upd").textContent="Error: "+error.message;return;}all=all.concat(data);if(data.length<1000)break;from+=1000;}
+  ROWS=all;$("upd").textContent="Updated "+new Date().toLocaleTimeString();
+  if(!all.length)$("upd").textContent+=" · no sets yet";
+  fillFilters();draw();
+}
+$("refresh").onclick=load;
+
+/* filters */
+const F=["fApp","fBatch","fStu","fCh","fLv","fSet","fFrom","fTo"];
+function opts(id,vals,lab){const s=$(id),cur=s.value;s.replaceChildren(new Option("All",""));vals.forEach(v=>s.add(new Option(lab?lab(v):v,v)));s.value=vals.includes(cur)?cur:"";}
+function fillFilters(){
+  const app=$("fApp").value,b=$("fBatch").value;
+  const r1=ROWS.filter(r=>!app||r.app===app);
+  opts("fBatch",[...new Set(r1.map(r=>r.batch))].sort());
+  opts("fStu",[...new Set(r1.filter(r=>!$("fBatch").value||r.batch===$("fBatch").value).map(r=>r.student+"|"+r.batch))].sort(),v=>{const[a,bb]=v.split("|");return a+" ("+bb+")";});
+  opts("fCh",[...new Set(r1.map(r=>r.chapter))].sort());
+}
+F.forEach(id=>$(id).onchange=()=>{if(id==="fApp"||id==="fBatch")fillFilters();draw();});
+$("reset").onclick=()=>{F.forEach(id=>$(id).value="");fillFilters();draw();};
+function rows(){
+  const v={};F.forEach(id=>v[id]=$(id).value);
+  return ROWS.filter(r=>(!v.fApp||r.app===v.fApp)&&(!v.fBatch||r.batch===v.fBatch)&&(!v.fStu||r.student+"|"+r.batch===v.fStu)&&(!v.fCh||r.chapter===v.fCh)
+    &&(v.fLv===""||r.level===+v.fLv)&&(!v.fSet||r.qset===v.fSet)&&(!v.fFrom||day(r.created_at)>=v.fFrom)&&(!v.fTo||day(r.created_at)<=v.fTo));
+}
+
+/* charts */
+function hbars(box,data,onClick){
+  box.replaceChildren();if(!data.length){box.append(el("div","empty","No data for these filters."));return;}
+  const W=Math.max(320,box.clientWidth||460),lw=Math.min(190,W*.38),rh=30,H=data.length*rh+24,x0=lw+8,x1=W-56;
+  const svg=S("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"Bar chart"});
+  const g=S("g",{class:"grid"});[0,25,50,75,100].forEach(t=>{const x=x0+(x1-x0)*t/100;g.append(S("line",{x1:x,x2:x,y1:0,y2:H-20}));svg.append(S("text",{x:x,y:H-4,"text-anchor":"middle"},t+"%"));});svg.prepend(g);
+  data.forEach((d,i)=>{const y=i*rh+4,w=Math.max(0,(x1-x0)*(d.v||0)/100),gg=S("g");
+    const lab=d.label.length>26?d.label.slice(0,25)+"…":d.label;
+    gg.append(S("text",{class:"lab",x:lw,y:y+15,"text-anchor":"end"},lab));
+    gg.append(S("path",{class:"mk"+(d.alt?" alt":""),d:w>4?`M${x0},${y+3}h${w-4}a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h${-(w-4)}z`:`M${x0},${y+3}h${w}v16h${-w}z`}));
+    gg.append(S("text",{class:"val",x:x0+w+6,y:y+15},fmtP(d.v)));
+    const hit=S("rect",{class:"hit",x:0,y:y,width:W,height:rh});
+    hit.onmousemove=e=>{gg.classList.add("on");tip(e,"<b>"+esc(d.label)+"</b>"+fmtP(d.v)+" correct · "+d.n+" questions"+(d.extra?"<br>"+d.extra:""));};
+    hit.onmouseleave=()=>{gg.classList.remove("on");untip();};if(onClick)hit.onclick=()=>onClick(d);
+    gg.append(hit);svg.append(gg);});
+  box.append(svg);
+}
+function columns(box,data){
+  box.replaceChildren();if(!data.length){box.append(el("div","empty","No data for these filters."));return;}
+  const W=Math.max(320,box.clientWidth||900),H=200,x0=40,x1=W-8,y1=H-26,mx=Math.max(...data.map(d=>d.n))||1;
+  const nice=Math.pow(10,Math.floor(Math.log10(mx)));const top=Math.ceil(mx/nice)*nice;
+  const svg=S("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"Questions answered per day"});
+  const g=S("g",{class:"grid"});[0,.5,1].forEach(t=>{const y=y1-(y1-8)*t;g.append(S("line",{x1:x0,x2:x1,y1:y,y2:y}));svg.append(S("text",{x:x0-6,y:y+4,"text-anchor":"end"},Math.round(top*t)));});svg.append(g);
+  const bw=(x1-x0)/data.length,w=Math.max(2,Math.min(34,bw-2));
+  data.forEach((d,i)=>{const h=(y1-8)*d.n/top,x=x0+i*bw+(bw-w)/2,gg=S("g");
+    if(h>0)gg.append(S("path",{class:"mk",d:h>4?`M${x},${y1}v${-(h-4)}a4,4 0 0 1 4,-4h${w-8}a4,4 0 0 1 4,4v${h-4}z`:`M${x},${y1}v${-h}h${w}v${h}z`}));
+    const step=Math.ceil(data.length/10);if(i%step===0)svg.append(S("text",{x:x+w/2,y:H-8,"text-anchor":"middle"},d.d.slice(5)));
+    const hit=S("rect",{class:"hit",x:x0+i*bw,y:0,width:bw,height:y1});
+    hit.onmousemove=e=>{gg.classList.add("on");tip(e,"<b>"+d.d+"</b>"+d.n+" questions · "+d.s+" sets · "+fmtP(pct(d.c,d.n))+" correct");};
+    hit.onmouseleave=()=>{gg.classList.remove("on");untip();};gg.append(hit);svg.append(gg);});
+  box.append(svg);
+}
+function table(box,cols,data,onRow){
+  box.replaceChildren();if(!data.length){box.append(el("div","empty","No data for these filters."));return;}
+  const t=el("table"),th=el("tr");let sk=null,dir=1;
+  cols.forEach(c=>{const h=el("th",null,c.h);if(c.k)h.onclick=()=>{dir=sk===c.k?-dir:-1;sk=c.k;data.sort((a,b)=>(a[c.k]>b[c.k]?1:a[c.k]<b[c.k]?-1:0)*dir);body();};th.append(h);});
+  const tb=el("tbody");t.append(el("thead"),tb);t.tHead.append(th);
+  function body(){tb.replaceChildren();data.forEach(r=>{const tr=el("tr",onRow?"click":null);cols.forEach(c=>{const td=el("td");const v=c.f?c.f(r):r[c.k];v instanceof Node?td.append(v):td.textContent=v;tr.append(td);});if(onRow)tr.onclick=e=>{if(e.target.closest("button"))return;onRow(r);};tb.append(tr);});}
+  body();box.append(t);
+}
+function pbar(v){const s=el("span");const b=el("span","pbar");const i=el("i");i.style.width=(v||0)+"%";b.append(i);s.append(b,el("span","pct",fmtP(v)));return s;}
+
+function draw(){
+  const R=rows();let n=0,c=0,sec=0;const stu=new Set(),bat=new Set();
+  R.forEach(r=>{n+=r.total;c+=r.correct;sec+=r.duration_sec;stu.add(r.student+"|"+r.batch);bat.add(r.batch);});
+  $("kSets").textContent=R.length.toLocaleString();$("kSets2").textContent=R.filter(r=>r.total>=r.detail?.set_size).length+" fully finished";
+  $("kStu").textContent=stu.size;$("kStu2").textContent=bat.size+" batch"+(bat.size===1?"":"es");
+  $("kQ").textContent=n.toLocaleString();$("kQ2").textContent=c.toLocaleString()+" correct";
+  $("kAcc").textContent=fmtP(pct(c,n));$("kT").textContent=n?Math.round(sec/n):"–";
+  // per day
+  const D={};R.forEach(r=>{const k=day(r.created_at);D[k]=D[k]||{d:k,n:0,c:0,s:0};D[k].n+=r.total;D[k].c+=r.correct;D[k].s++;});
+  const ks=Object.keys(D).sort();let days=[];
+  if(ks.length){const a=new Date(ks[0]),b=new Date(ks[ks.length-1]);for(let t=new Date(a);t<=b;t.setDate(t.getDate()+1)){const k=t.toISOString().slice(0,10);days.push(D[k]||{d:k,n:0,c:0,s:0});}days=days.slice(-60);}
+  columns($("cDay"),days);
+  // chapter
+  const C={};R.forEach(r=>{const k=APPN[r.app]+": "+r.chapter;C[k]=C[k]||{label:r.chapter,ch:r.chapter,n:0,c:0,extra:APPN[r.app]};C[k].n+=r.total;C[k].c+=r.correct;});
+  hbars($("cCh"),Object.values(C).map(d=>({...d,v:pct(d.c,d.n)})).sort((a,b)=>a.v-b.v),d=>{$("fCh").value=d.ch;draw();});
+  // per-question detail
+  const L={},Src={d:{n:0,c:0},p:{n:0,c:0}},T={};
+  R.forEach(r=>(r.detail?.q||[]).forEach(q=>{L[q.l]=L[q.l]||{n:0,c:0};L[q.l].n++;L[q.l].c+=q.ok;if(Src[q.s]){Src[q.s].n++;Src[q.s].c+=q.ok;}
+    const k=r.app+"|"+r.chapter+"|"+q.t;T[k]=T[k]||{app:r.app,ch:r.chapter,t:q.t,n:0,c:0};T[k].n++;T[k].c+=q.ok;}));
+  hbars($("cLv"),[1,2,3,4].filter(l=>L[l]).map(l=>({label:LV[l],n:L[l].n,v:pct(L[l].c,L[l].n)})));
+  hbars($("cSrc"),[["d","DPP questions"],["p","NEET PYQs and papers"]].filter(([k])=>Src[k].n).map(([k,lab],i)=>({label:lab,n:Src[k].n,v:pct(Src[k].c,Src[k].n),alt:i===1})));
+  const TT=Object.values(T).filter(t=>t.n>=5).map(t=>({...t,name:(TOPICS[t.app]?.[t.ch]?.[t.t])||t.t,acc:pct(t.c,t.n)})).sort((a,b)=>a.acc-b.acc);
+  table($("tTop"),[{h:"Topic",k:"name"},{h:"Chapter",k:"ch"},{h:"Qs",k:"n"},{h:"Accuracy",k:"acc",f:r=>pbar(r.acc)}],TT);
+  // leaderboard
+  const P={};R.forEach(r=>{const k=r.student+"|"+r.batch;P[k]=P[k]||{key:k,name:r.student,batch:r.batch,sets:0,n:0,c:0,sec:0,last:r.created_at};const p=P[k];p.sets++;p.n+=r.total;p.c+=r.correct;p.sec+=r.duration_sec;if(r.created_at>p.last)p.last=r.created_at;});
+  const PP=Object.values(P).map(p=>({...p,acc:pct(p.c,p.n),spq:p.n?Math.round(p.sec/p.n):0,lastd:day(p.last)})).sort((a,b)=>b.c-a.c||b.acc-a.acc);
+  PP.forEach((p,i)=>p.rank=i+1);
+  table($("tStu"),[{h:"#",k:"rank"},{h:"Student",k:"name"},{h:"Batch",k:"batch"},{h:"Sets",k:"sets"},{h:"Qs",k:"n"},{h:"Correct",k:"c"},{h:"Accuracy",k:"acc",f:r=>pbar(r.acc)},{h:"Sec/Q",k:"spq"},{h:"Last active",k:"lastd"},
+    {h:"PIN",f:r=>{const b=el("button","del","Reset PIN");b.title="Lets this student choose a new PIN next time they sign in";b.onclick=async()=>{if(!confirm("Reset the PIN for "+r.name+" ("+r.batch+")? Their scores are kept; the next PIN they type becomes their new PIN."))return;
+      const {data,error}=await sb.from("dpp_students").delete().ilike("student",r.name.replace(/[%_\\]/g,"\\$&")).ilike("batch",r.batch.replace(/[%_\\]/g,"\\$&")).select("id");
+      if(error){alert(error.message);return;}alert(data&&data.length?"PIN reset. "+r.name+" can now sign in with a new PIN.":"No PIN was found for this student.");};return b;}}],PP,
+    p=>{$("fBatch").value=p.batch;fillFilters();$("fStu").value=p.key;draw();scrollTo({top:0,behavior:"smooth"});});
+  // all sets
+  const AA=R.map(r=>({...r,when:new Date(r.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}),acc:pct(r.correct,r.total),score:r.correct+" / "+r.total+(r.detail?.set_size>r.total?" (of "+r.detail.set_size+")":""),
+    setn:({dpp:"DPP",pyq:"PYQs",both:"Both",pn:"Pre-NEET",so:"NSO/NSTSE",nj:"NSEJS",ij:"IJSO",nb:"NSEB"})[r.qset],lvn:LV[r.level],nt:(r.topics||[]).length}));
+  table($("tAll"),[{h:"When",k:"created_at",f:r=>r.when},{h:"Student",k:"student"},{h:"Batch",k:"batch"},{h:"App",k:"app",f:r=>APPN[r.app]},{h:"Chapter",k:"chapter"},{h:"Topics",k:"nt"},{h:"Set",k:"setn"},{h:"Level",k:"lvn"},{h:"Score",k:"correct",f:r=>r.score},{h:"Accuracy",k:"acc",f:r=>pbar(r.acc)},{h:"Time",k:"duration_sec",f:r=>Math.floor(r.duration_sec/60)+"m "+r.duration_sec%60+"s"},
+    {h:"",f:r=>{const b=el("button","del","Delete");b.onclick=async()=>{if(!confirm("Delete this set by "+r.student+"? This cannot be undone."))return;const {error}=await sb.from("dpp_attempts").delete().eq("id",r.id);if(error){alert(error.message);return;}ROWS=ROWS.filter(x=>x.id!==r.id);fillFilters();draw();};return b;}}],AA);
+}
+addEventListener("resize",()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>ROWS.length&&draw(),200);});
+$("csv").onclick=()=>{const R=rows();const h=["created_at","student","batch","app","chapter","topics","level","qset","total","correct","accuracy_pct","duration_sec"];
+  const lines=[h.join(",")].concat(R.map(r=>[r.created_at,r.student,r.batch,r.app,r.chapter,(r.topics||[]).join(" "),r.level,r.qset,r.total,r.correct,pct(r.correct,r.total),r.duration_sec].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="biosir-botany-results.csv";a.click();};
+boot();
+</script>
+</body>
+</html>
