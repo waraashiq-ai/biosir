@@ -188,6 +188,9 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1
 </style>
 </head>
 <body>
+<noscript><div style="background:#b3261e;color:#fff;padding:14px 16px;font:600 16px/1.45 system-ui,sans-serif">This app cannot run in a file preview (common on iPhone and iPad). Please open it in Safari or Chrome using the link from Bio Sir: <span style="text-decoration:underline">waraashiq-ai.github.io/biosir</span></div></noscript>
+<div id="jserr" hidden style="background:#b3261e;color:#fff;padding:12px 16px;font:600 15px/1.4 system-ui,sans-serif"></div>
+<script>window.addEventListener("error",function(e){var d=document.getElementById("jserr");if(!d)return;d.hidden=false;d.textContent="Sorry, something went wrong on this device. Please send Bio Sir a screenshot of this message: "+(e.message||"error")+" (line "+(e.lineno||"?")+") · "+navigator.userAgent.replace(/^Mozilla\/5.0 /,"").slice(0,90);});</script>
 <div class="wrap">
 <header class="top">
   <div class="eyebrow">Class 12 · Botany · DPP and NEET PYQs</div>
